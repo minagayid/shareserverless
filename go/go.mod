@@ -1,1 +1,3 @@
-module github.com/minagayid/shareserverless/go\n\ngo 1.22\n
+module github.com/minagayid/shareserverless/go
+
+go 1.22

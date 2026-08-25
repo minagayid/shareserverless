@@ -1,5 +1,1 @@
-app
-core
-models
-services
-tests
+"""ShareServerless Python API package."""

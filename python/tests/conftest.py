@@ -2,11 +2,11 @@
 from __future__ import annotations
 
 import hashlib
-import structlog
-from datetime import datetime, timezone
-from typing import AsyncGenerator, Optional
+from collections.abc import AsyncGenerator
+from datetime import UTC, datetime
 
 import pytest
+import structlog
 from sqlalchemy import create_engine
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
@@ -92,7 +92,7 @@ def sample_node_req() -> NodeRegistrationRequest:
 def sample_node_req_gpu() -> NodeRegistrationRequest:
     """A high-end GPU-capable node registration request."""
     return NodeRegistrationRequest(
-        public_key_pem=SAMPLE_PUBLIC_KEY + "X",  # unique fingerprint
+        public_key_pem=SAMPLE_PUBLIC_KEY.replace("MIIB", "NIIB", 1),  # distinct but base64-valid test fixture
         resource_profile=ResourceProfiles(
             cpu_vcpu=16,
             cpu_model="x86_64",
@@ -117,7 +117,7 @@ def sample_node_req_gpu() -> NodeRegistrationRequest:
 def heartbeat_for_node() -> NodeHeartbeat:
     return NodeHeartbeat(
         node_id=SAMPLE_NODE_ID,
-        timestamp=datetime.now(timezone.utc).isoformat(),
+        timestamp=datetime.now(UTC).isoformat(),
         cpu_usage_percent=30.0,
         ram_usage_percent=55.0,
         disk_usage_percent=10.0,

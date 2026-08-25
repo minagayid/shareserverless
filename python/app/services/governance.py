@@ -1,14 +1,11 @@
 from __future__ import annotations
 
 import hashlib
-import structlog
+from datetime import UTC
 from typing import Any
 
 import httpx
-from fastapi import Request
-
-from app.core.config import settings
-
+import structlog
 
 logger = structlog.get_logger(__name__)
 
@@ -76,5 +73,5 @@ def _hash(s: str) -> str:
 
 
 def _now() -> str:
-    from datetime import datetime, timezone
-    return datetime.now(timezone.utc).isoformat()
+    from datetime import datetime
+    return datetime.now(UTC).isoformat()

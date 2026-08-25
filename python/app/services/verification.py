@@ -1,16 +1,13 @@
 from __future__ import annotations
 
-import structlog
-from datetime import datetime, timezone
-from typing import Sequence
+from datetime import UTC, datetime
 
-from sqlalchemy import select, func
+import structlog
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.database import Node, NodeTier, Task, ReputationEvent
+from app.models.database import NodeTier, Task
 from app.models.schemas import TaskVerificationResult
-from app.services.discovery import NodeRegistry, NodeDiscoveryError
-
+from app.services.discovery import NodeRegistry
 
 logger = structlog.get_logger(__name__)
 
@@ -56,7 +53,7 @@ class VerificationService:
         verified = consensus_pct >= 80.0
         task.status = "completed" if verified else "failed"
         task.consensus_result = {"consensus_pct": consensus_pct, "authoritative_hash": most_common_hash}
-        task.verified_at = datetime.now(timezone.utc)
+        task.verified_at = datetime.now(UTC)
         task.result_cid = outputs[0].get("output_cid")
         await self.db.commit()
 

@@ -1,10 +1,8 @@
 from __future__ import annotations
 
-from enum import Enum
 from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator
-
 
 EyeTier = Literal[1, 2, 3, 4, 5]
 TIER_LABELS: dict[int, str] = {
@@ -81,7 +79,7 @@ class TaskSubmission(BaseModel):
     compute_requirements: dict[str, int | float] = Field(default_factory=dict)
     data_inputs: list[str] = Field(default_factory=list, description="CIDs or URLs for inputs")
     code_uri: str | None = None
-    payment_offer: float = Field(ge=0)
+    payment_offer: float = Field(default=0.0, ge=0)
     required_tier: EyeTier | None = None
     preferred_regions: list[str] = Field(default_factory=list)
     verification_enabled: bool = True

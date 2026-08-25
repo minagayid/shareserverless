@@ -1,4 +1,11 @@
-from rsa import PublicKey, PrivateKey, generate_key
+"""RSA key generation and signature verification helpers."""
+
+from __future__ import annotations
+
+import hashlib
+
+from cryptography.hazmat.primitives import hashes, serialization
+from cryptography.hazmat.primitives.asymmetric import padding, rsa
 from pydantic import BaseModel
 
 
@@ -9,22 +16,32 @@ class KeyPair(BaseModel):
 
     @classmethod
     def generate(cls) -> "KeyPair":
-        key = generate_key(2048)
-        pub_raw = key.public_key()
-        pub_pem = pub_raw.save_pkcs1()
-        priv_pem = key.save_pkcs1()
-        fp = hashlib.sha256(pub_pem).hexdigest()[:16]
-        return cls(public_key_pem=pub_pem, private_key_pem=priv_pem, fingerprint=fp)
+        private_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+        public_key_pem = private_key.public_key().public_bytes(
+            encoding=serialization.Encoding.PEM,
+            format=serialization.PublicFormat.SubjectPublicKeyInfo,
+        ).decode("utf-8")
+        private_key_pem = private_key.private_bytes(
+            encoding=serialization.Encoding.PEM,
+            format=serialization.PrivateFormat.PKCS8,
+            encryption_algorithm=serialization.NoEncryption(),
+        ).decode("utf-8")
+        fingerprint = hashlib.sha256(public_key_pem.encode("utf-8")).hexdigest()[:16]
+        return cls(
+            public_key_pem=public_key_pem,
+            private_key_pem=private_key_pem,
+            fingerprint=fingerprint,
+        )
 
 
-async def verify_signature(
-    public_key_pem: str,
-    signature: bytes,
-    message: bytes,
-) -> bool:
-    pub = load_pkcs1_public_key(public_key_pem.encode())
+async def verify_signature(public_key_pem: str, signature: bytes, message: bytes) -> bool:
+    """Return whether an RSA PKCS#1 v1.5 SHA-256 signature is valid."""
+
     try:
-        pub.verify(signature, message, padding.PKCS1v15(), hashes.SHA256())
-        return True
+        public_key = serialization.load_pem_public_key(public_key_pem.encode("utf-8"))
+        if not isinstance(public_key, rsa.RSAPublicKey):
+            return False
+        public_key.verify(signature, message, padding.PKCS1v15(), hashes.SHA256())
     except Exception:
         return False
+    return True

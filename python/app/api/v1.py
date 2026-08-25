@@ -1,9 +1,6 @@
 from __future__ import annotations
 
 import structlog
-from datetime import datetime, timezone
-from typing import Sequence
-
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -21,9 +18,9 @@ from app.models.schemas import (
     TaskVerificationResult,
     VoteCast,
 )
-from app.services.discovery import NodeRegistry, NodeDiscoveryError, ReputationEngine
-from app.services.governance import GovernanceService, Telemetry
-from app.services.scheduler import IntelligentScheduler, SchedulingError, Orchestrator
+from app.services.discovery import NodeDiscoveryError, NodeRegistry, ReputationEngine
+from app.services.governance import GovernanceService
+from app.services.scheduler import Orchestrator, SchedulingError
 from app.services.storage import StorageCoordinator
 from app.services.verification import VerificationService
 

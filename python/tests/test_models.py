@@ -4,7 +4,6 @@ import structlog
 
 from app.models.database import NodeTier
 
-
 logger = structlog.get_logger(__name__)
 
 

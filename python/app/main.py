@@ -1,16 +1,14 @@
 from __future__ import annotations
 
-import logging
-
 import structlog
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api.v1 import router as api_v1_router
 from app.core.config import settings
 from app.core.database import init_db
 from app.core.logging import configure_logging
 from app.core.metrics import instrument_app
-from app.api.v1 import router as api_v1_router
 
 
 def create_app() -> FastAPI:

@@ -1,14 +1,12 @@
 from __future__ import annotations
 
-import structlog
-from datetime import datetime, timezone
-from typing import Sequence
+from collections.abc import Sequence
 
-from sqlalchemy import and_, or_, select
+import structlog
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.database import Node, NodeTier
-
+from app.models.database import Node
 
 logger = structlog.get_logger(__name__)
 
@@ -27,11 +25,11 @@ class StorageCoordinator:
         Real implementation would RPC into each node's ContentStore RPC.
         """
         result = await self.db.execute(
-            select(Node).where(Node.is_online == True, Node.disk_gb >= 10)
+            select(Node).where(Node.is_online.is_(True), Node.disk_gb >= 10)
         )
         nodes = result.scalars().all()
         # In production, additionally filter by actual CID presence.
-        return [{"node_id": n.node_id, "region": n.region, "tier": n.tier.value} for n in nodes[:min_replicas]]
+        return [{"node_id": n.node_id, "region": n.region, "tier": n.tier.value if hasattr(n.tier, "value") else n.tier} for n in nodes[:min_replicas]]
 
     async def schedule_rebalance(self, overloaded_node_ids: Sequence[str]) -> None:
         for nid in overloaded_node_ids:
@@ -47,7 +45,7 @@ class StorageCoordinator:
                 Node.tier,
                 func.count().label("count"),
                 func.avg(Node.reputation_score).label("avg_reputation"),
-                sum(Node.disk_gb).label("total_disk"),
+                func.sum(Node.disk_gb).label("total_disk"),
             ).group_by(Node.tier)
         )
         rows = result.all()

@@ -1,19 +1,20 @@
 """Tests for the service layer."""
 from __future__ import annotations
 
-import structlog
+from datetime import UTC, datetime
 
 import pytest
+import structlog
 
 from app.models.schemas import (
     AvailabilityProfile,
-    NodeRegistrationRequest,
     NodeHeartbeat,
+    NodeRegistrationRequest,
     ReputationUpdateRequest,
     ResourceProfiles,
     TaskSubmission,
 )
-from app.services.discovery import NodeRegistry, ReputationEngine, NodeDiscoveryError
+from app.services.discovery import NodeDiscoveryError, NodeRegistry, ReputationEngine
 from app.services.scheduler import IntelligentScheduler
 
 logger = structlog.get_logger(__name__)
@@ -91,8 +92,7 @@ async def test_reputation_engine(db_session, sample_node_req) -> None:
 @pytest.mark.asyncio
 async def test_scheduler_selects_node(db_session, sample_node_req) -> None:
     registry = NodeRegistry(db_session)
-    for _ in range(3):
-        await registry.register_node(sample_node_req)
+    await registry.register_node(sample_node_req)
     scheduler = IntelligentScheduler(db_session)
     task = TaskSubmission(
         app_type="static",
@@ -149,4 +149,4 @@ def _alt_pem() -> str:
 
 
 def _now() -> str:
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()

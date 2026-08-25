@@ -1,22 +1,19 @@
 from __future__ import annotations
 
-import structlog
-from datetime import datetime, timezone
-from typing import Sequence
+from collections.abc import Sequence
+from datetime import UTC, datetime
 
-from sqlalchemy import select, func
+import structlog
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.database import Node, NodeHeartbeatRecord, NodeTier, ReputationEvent
 from app.models.schemas import (
-    AvailabilityProfile,
     NodeHeartbeat,
     NodeRegistrationRequest,
     NodeReport,
     ReputationUpdateRequest,
-    ResourceProfiles,
 )
-
 
 logger = structlog.get_logger(__name__)
 
@@ -61,9 +58,9 @@ class NodeRegistry:
             avg_uptime_percent=req.availability.avg_uptime_percent,
             latency_p95_ms=req.availability.latency_ms_to_home,
             supported_capabilities=req.supported_capabilities,
-            metadata=req.metadata,
+            extra_metadata=req.metadata,
             is_online=True,
-            last_heartbeat=datetime.now(timezone.utc),
+            last_heartbeat=datetime.now(UTC),
         )
 
         self.db.add(node)
@@ -89,7 +86,7 @@ class NodeRegistry:
         )
         self.db.add(record)
 
-        node.last_heartbeat = datetime.now(timezone.utc)
+        node.last_heartbeat = datetime.now(UTC)
         node.is_online = heartbeat.is_healthy
         await self.db.commit()
         await self.db.refresh(node)
@@ -161,7 +158,7 @@ class ReputationEngine:
         )
         self.db.add(evt)
         await self.db.commit()
-        logger.info("reputation_event", node_id=node.node_id, event=event.event_type, delta=delta)
+        logger.info("reputation_event", node_id=node.node_id, event_type=event.event_type, delta=delta)
         return node.reputation_score
 
     async def get_reputation(self, node_id: str) -> float:
@@ -171,6 +168,6 @@ class ReputationEngine:
 
 
 def _fingerprint(public_key_pem: str) -> str:
-    import hashlib, base64
+    import hashlib
     raw = public_key_pem.replace("\n", "").encode()
     return hashlib.sha256(raw).hexdigest()[:16]

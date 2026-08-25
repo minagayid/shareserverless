@@ -1,11 +1,11 @@
 import pytest
 
 from app.models.schemas import (
-    NodeRegistrationRequest,
-    ResourceProfiles,
     AvailabilityProfile,
     NodeHeartbeat,
+    NodeRegistrationRequest,
     ReputationUpdateRequest,
+    ResourceProfiles,
     TaskSubmission,
 )
 

@@ -1,6 +1,5 @@
+from fastapi import FastAPI
 from prometheus_client import Counter, Gauge, Histogram, make_asgi_app
-from fastapi import FastAPI, Request
-
 
 TASKS_TOTAL = Counter(
     "ss_tasks_total",

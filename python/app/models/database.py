@@ -1,10 +1,11 @@
 from __future__ import annotations
 
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from enum import Enum
 
 from sqlalchemy import (
+    JSON,
     Boolean,
     DateTime,
     Float,
@@ -18,6 +19,8 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
 
+JSON_VALUE = JSON().with_variant(JSONB, "postgresql")
+
 
 class NodeTier(str, Enum):
     TIER_1 = "1"
@@ -27,7 +30,7 @@ class NodeTier(str, Enum):
     TIER_5 = "5"
 
     @classmethod
-    def classify(cls, vcpu: int, ram_gb: int, has_gpu: bool) -> "NodeTier":
+    def classify(cls, vcpu: int, ram_gb: int, has_gpu: bool) -> NodeTier:
         if has_gpu and vcpu >= 16 and ram_gb >= 32:
             return cls.TIER_5
         if vcpu >= 8 and ram_gb >= 16:
@@ -78,11 +81,11 @@ class Node(Base):
     malicious_reports_received: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
 
     # Storage
-    supported_capabilities: Mapped[dict] = mapped_column(JSONB, default=dict)
-    metadata: Mapped[dict] = mapped_column(JSONB, default=dict)
+    supported_capabilities: Mapped[dict] = mapped_column(JSON_VALUE, default=dict)
+    extra_metadata: Mapped[dict] = mapped_column("metadata", JSON_VALUE, default=dict)
 
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
-    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC))
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC))
 
     heartbeats: Mapped[list[NodeHeartbeatRecord]] = relationship(back_populates="node", cascade="all, delete-orphan")
     tasks: Mapped[list[Task]] = relationship(back_populates="assigned_node")
@@ -93,7 +96,7 @@ class NodeHeartbeatRecord(Base):
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     node_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("nodes.id"), nullable=False)
-    received_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    received_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC))
     cpu_usage_percent: Mapped[float] = mapped_column(Float, nullable=False)
     ram_usage_percent: Mapped[float] = mapped_column(Float, nullable=False)
     disk_usage_percent: Mapped[float] = mapped_column(Float, nullable=False)
@@ -115,8 +118,8 @@ class Task(Base):
     app_type: Mapped[str] = mapped_column(String(32), nullable=False, index=True)
     workload_type: Mapped[str] = mapped_column(String(16), nullable=False, default="cpu")
     estimated_duration_s: Mapped[int] = mapped_column(Integer, nullable=False)
-    compute_requirements: Mapped[dict] = mapped_column(JSONB, default=dict)
-    data_inputs: Mapped[list | None] = mapped_column(JSONB, nullable=True)
+    compute_requirements: Mapped[dict] = mapped_column(JSON_VALUE, default=dict)
+    data_inputs: Mapped[list | None] = mapped_column(JSON_VALUE, nullable=True)
     code_uri: Mapped[str | None] = mapped_column(String(512), nullable=True)
 
     # Scheduling results
@@ -124,7 +127,7 @@ class Task(Base):
     assigned_node_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("nodes.id"), nullable=True)
     assigned_node: Mapped[Node | None] = relationship(back_populates="tasks")
 
-    allowed_regions: Mapped[list[str] | None] = mapped_column(JSONB, nullable=True)
+    allowed_regions: Mapped[list[str] | None] = mapped_column(JSON_VALUE, nullable=True)
     preferred_price: Mapped[float] = mapped_column(Float, nullable=False)
 
     payment_offer: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
@@ -138,16 +141,16 @@ class Task(Base):
 
     # Verification
     verification_enabled: Mapped[bool] = mapped_column(Boolean, default=True)
-    verifying_nodes: Mapped[list[str] | None] = mapped_column(JSONB, nullable=True)
-    consensus_result: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+    verifying_nodes: Mapped[list[str] | None] = mapped_column(JSON_VALUE, nullable=True)
+    consensus_result: Mapped[dict | None] = mapped_column(JSON_VALUE, nullable=True)
 
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC))
     scheduled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
-    metadata: Mapped[dict] = mapped_column(JSONB, default=dict)
+    extra_metadata: Mapped[dict] = mapped_column("metadata", JSON_VALUE, default=dict)
 
 
 class ReputationEvent(Base):
@@ -158,4 +161,4 @@ class ReputationEvent(Base):
     event_type: Mapped[str] = mapped_column(String(32), nullable=False, index=True)
     score_delta: Mapped[float] = mapped_column(Float, nullable=False)
     evidence_uri: Mapped[str | None] = mapped_column(String(512), nullable=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC))

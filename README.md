@@ -1,5 +1,7 @@
 # ShareServerless
 
+[Start locally](#quickstart) · [Explore network layers](#layers) · [Browse the code](#project-layout)
+
 > A decentralized compute, storage, and AI-hosting network.
 
 Users contribute spare resources (CPU, GPU, RAM, Storage, Bandwidth, Availability) and get paid. Applications run at the edge without trusting any single provider.

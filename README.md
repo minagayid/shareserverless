@@ -10,6 +10,18 @@ The design explores how contributors might share compute, storage and bandwidth.
 
 - Zero trust, mandatory sandboxing, signed workloads, least-privilege, multi-node verification, encryption by default.
 
+## Check the local components independently
+
+```mermaid
+flowchart LR
+    A["Local checkout"] --> B["Python API"] --> C["Health response"]
+    A --> D["Go tests"]
+    style A fill:#16324f,stroke:#16324f,color:#fff
+    style C fill:#d1fae5,stroke:#0f766e,color:#134e4a
+```
+
+Follow the quickstart and request `/health`. An `ok` response confirms the API started. Run `make test-go` separately to check the Go module. Neither result verifies distributed execution.
+
 ## Layers
 
 The table describes the proposed architecture. It does not certify that each layer is implemented or independently tested.

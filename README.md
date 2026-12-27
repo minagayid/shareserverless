@@ -2,15 +2,17 @@
 
 [Start locally](#quickstart) · [Explore network layers](#layers) · [Browse the code](#project-layout)
 
-> A decentralized compute, storage, and AI-hosting network.
+> A prototype for scheduling compute across independent nodes.
 
-Users contribute spare resources (CPU, GPU, RAM, Storage, Bandwidth, Availability) and get paid. Applications run at the edge without trusting any single provider.
+The design explores how contributors might share compute, storage and bandwidth. Paid participation and the isolation guarantees below are design goals. Use local test data and trusted workloads only.
 
 **Philosophy:** Every workload may be malicious. Every node may be compromised. Every network connection may be hostile.
 
 - Zero trust, mandatory sandboxing, signed workloads, least-privilege, multi-node verification, encryption by default.
 
 ## Layers
+
+The table describes the proposed architecture. It does not certify that each layer is implemented or independently tested.
 
 | # | Layer | Notes |
 |---|-------|-------|
@@ -46,16 +48,20 @@ shareserverless/
 
 ## Quickstart
 
+Run commands from the repository root. Use Python 3.11 or newer in a virtual environment and Go 1.22 for the Go checks.
+
 ```bash
-# Python API
-cd python && pip install -e ".[dev]" && uvicorn app.main:app --reload
-
-# Go node client
-cd go && go run ./cmd/node
-
-# Run all tests
+make install
 make test
 ```
+
+Start the API in its own terminal with the same environment activated.
+
+```bash
+(cd python && python -m uvicorn app.main:app --reload)
+```
+
+Once startup succeeds, inspect [the health endpoint](http://127.0.0.1:8000/health). A successful response includes `status` set to `ok`. The Go module can be checked separately with `make test-go`.
 
 ## License
 

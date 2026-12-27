@@ -10,6 +10,10 @@ The design explores how contributors might share compute, storage and bandwidth.
 
 - Zero trust, mandatory sandboxing, signed workloads, least-privilege, multi-node verification, encryption by default.
 
+![ShareServerless quick reference showing how to check service readiness](docs/previews/quick-reference.jpg)
+
+*Quick reference · Save [the interactive guide](docs/previews/guide.html) and open it locally to copy the example. Follow the setup steps below first.*
+
 ## Check the local components independently
 
 ```mermaid

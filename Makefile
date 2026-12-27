@@ -1,4 +1,4 @@
-.PHONY: help install test lint format clean proto docker deploy
+.PHONY: help install test test-py test-go lint lint-py lint-go format proto docker docker-up docker-down clean
 
 help:
 	@echo "ShareServerless Makefile"
@@ -41,7 +41,7 @@ proto:
 	cd proto && buf generate || \
 		protoc --go_out=../go/internal --go_opt=paths=source_relative \
 		       --python_out=../python/app/proto \
-		       *.proto || true
+		       *.proto
 
 docker:
 	docker compose -f docker/docker-compose.yml build

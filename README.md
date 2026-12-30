@@ -19,12 +19,12 @@ The design explores how contributors might share compute, storage and bandwidth.
 ```mermaid
 flowchart LR
     A["Local checkout"] --> B["Python API"] --> C["Health response"]
-    A --> D["Go tests"]
+    A --> D["Go compile check"]
     style A fill:#16324f,stroke:#16324f,color:#fff
     style C fill:#d1fae5,stroke:#0f766e,color:#134e4a
 ```
 
-Follow the quickstart and request `/health`. An `ok` response confirms the API started. Run `make test-go` separately to check the Go module. Neither result verifies distributed execution.
+Follow the quickstart and request `/health`. An `ok` response confirms the API started. `make test-go` compiles the Go stub. Go currently reports `[no test files]`. These checks cover local startup and compilation only.
 
 ## Layers
 
@@ -54,17 +54,21 @@ The table describes the proposed architecture. It does not certify that each lay
 ```
 shareserverless/
 ├── python/           # FastAPI scheduling/orchestration/governance
-├── go/               # Node client, execution engine, networking, verification
-├── proto/            # Protobuf/gRPC service definitions
-├── docker/           # Dockerfiles & base images
-├── deployments/      # K8s manifests, Terraform
-├── monitoring/       # Prometheus, Grafana configs
-└── web/              # Operator dashboard (optional)
+├── go/               # Go module and node stub
+├── proto/            # Execution service definition
+├── docs/previews/    # Local guide and quick reference
+└── Makefile          # Installation and test targets
 ```
 
 ## Quickstart
 
-Run commands from the repository root. Use Python 3.11 or newer in a virtual environment and Go 1.22 for the Go checks.
+From the repository root, activate a Python 3.11+ virtual environment. To run the API with Python alone:
+
+```bash
+(cd python && python -m pip install -e ".[dev]" && python -m pytest tests/)
+```
+
+For a combined check with Make and Go 1.22+, use these commands instead. The test target runs both the Python suite and the Go compile check.
 
 ```bash
 make install
@@ -77,7 +81,9 @@ Start the API in its own terminal with the same environment activated.
 (cd python && python -m uvicorn app.main:app --reload)
 ```
 
-Once startup succeeds, inspect [the health endpoint](http://127.0.0.1:8000/health). A successful response includes `status` set to `ok`. The Go module can be checked separately with `make test-go`.
+Once startup succeeds, inspect [the health endpoint](http://127.0.0.1:8000/health). A successful response includes `status` set to `ok`. To check only the Go module, run `make test-go`.
+
+The Docker targets refer to a Compose file that is absent from this checkout. Use the local commands above.
 
 ## License
 
